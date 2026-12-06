@@ -1,0 +1,40 @@
+#!/bin/sh
+# Mirrors the laptop screen (eDP-1) on the external monitor with wl-mirror.
+# niri has no native mirroring yet: a fullscreen window opens on the external
+# monitor and shows live what's on the laptop.
+#
+#   mirror-monitor          turn the mirror on or off (toggle)
+#   mirror-monitor on       only turn on (if there's an external monitor)
+#   mirror-monitor off      only turn off
+#
+# niri keybind: Super+P
+
+INTERNA="eDP-1"
+
+activo() { pgrep -x wl-mirror >/dev/null; }
+
+quitar() { pkill -x wl-mirror; }
+
+poner() {
+    activo && return 0
+    # First connected monitor that isn't the laptop's
+    EXTERNA=$(niri msg outputs | sed -n 's/^Output .*(\(.*\))$/\1/p' | grep -v "^$INTERNA$" | head -1)
+    if [ -z "$EXTERNA" ]; then
+        gdbus call --session --dest org.freedesktop.Notifications --object-path /org/freedesktop/Notifications \
+            --method org.freedesktop.Notifications.Notify "Screen mirror" 0 "video-display" \
+            "Screen mirror" "No external monitor connected" '[]' '{}' 4000 >/dev/null 2>&1
+        return 1
+    fi
+    # New windows open on the focused monitor: focus the external one,
+    # open the mirror (a niri rule makes it fullscreen) and go back.
+    niri msg action focus-monitor "$EXTERNA"
+    wl-mirror "$INTERNA" &
+    sleep 0.6
+    niri msg action focus-monitor "$INTERNA"
+}
+
+case "$1" in
+    on)  poner ;;
+    off) quitar ;;
+    *)   if activo; then quitar; else poner; fi ;;
+esac

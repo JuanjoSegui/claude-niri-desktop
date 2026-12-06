@@ -1,0 +1,40 @@
+#!/bin/sh
+# Duplica la pantalla del portátil (eDP-1) en el monitor externo con wl-mirror.
+# niri todavía no tiene espejo nativo: se abre una ventana a pantalla completa en el
+# monitor externo que muestra en directo lo que hay en el portátil.
+#
+#   espejo-monitor          activa o quita el espejo (alternar)
+#   espejo-monitor on       solo activar (si hay monitor externo)
+#   espejo-monitor off      solo quitar
+#
+# Atajo en niri: Super+P
+
+INTERNA="eDP-1"
+
+activo() { pgrep -x wl-mirror >/dev/null; }
+
+quitar() { pkill -x wl-mirror; }
+
+poner() {
+    activo && return 0
+    # Primer monitor conectado que no sea el del portátil
+    EXTERNA=$(niri msg outputs | sed -n 's/^Output .*(\(.*\))$/\1/p' | grep -v "^$INTERNA$" | head -1)
+    if [ -z "$EXTERNA" ]; then
+        gdbus call --session --dest org.freedesktop.Notifications --object-path /org/freedesktop/Notifications \
+            --method org.freedesktop.Notifications.Notify "Espejo de pantalla" 0 "video-display" \
+            "Espejo de pantalla" "No hay ningún monitor externo conectado" '[]' '{}' 4000 >/dev/null 2>&1
+        return 1
+    fi
+    # Las ventanas nuevas se abren en el monitor enfocado: enfocamos el externo,
+    # abrimos el espejo (la regla de niri lo pone a pantalla completa) y volvemos.
+    niri msg action focus-monitor "$EXTERNA"
+    wl-mirror "$INTERNA" &
+    sleep 0.6
+    niri msg action focus-monitor "$INTERNA"
+}
+
+case "$1" in
+    on)  poner ;;
+    off) quitar ;;
+    *)   if activo; then quitar; else poner; fi ;;
+esac

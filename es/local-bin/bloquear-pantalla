@@ -1,0 +1,19 @@
+#!/bin/sh
+# Bloquea la pantalla con la pantalla de bloqueo de Quickshell (~/.config/quickshell/Bloqueo.qml).
+# Si Quickshell no está en marcha, usa swaylock como respaldo.
+# Lo llama swayidle antes de suspender (p. ej. al cerrar la tapa).
+
+QS="$HOME/.local/bin/qs"
+
+if "$QS" ipc call bloqueo lock >/dev/null 2>&1; then
+    # Esperar (máx. 2 s) a que el bloqueo esté activo antes de dejar que el equipo duerma
+    i=0
+    while [ $i -lt 20 ]; do
+        [ "$("$QS" ipc call bloqueo isLocked 2>/dev/null)" = "true" ] && break
+        sleep 0.1
+        i=$((i + 1))
+    done
+    sleep 0.5
+else
+    exec swaylock -f -s fill -i "$HOME/.config/quickshell/wallpaper.png"
+fi

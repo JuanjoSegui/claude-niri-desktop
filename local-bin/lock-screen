@@ -1,0 +1,19 @@
+#!/bin/sh
+# Locks the screen with the Quickshell lock screen (~/.config/quickshell/LockScreen.qml).
+# If Quickshell isn't running, falls back to swaylock.
+# Called by swayidle before suspending (e.g. when closing the lid).
+
+QS="$HOME/.local/bin/qs"
+
+if "$QS" ipc call lock lock >/dev/null 2>&1; then
+    # Wait (max 2 s) for the lock to be active before letting the machine sleep
+    i=0
+    while [ $i -lt 20 ]; do
+        [ "$("$QS" ipc call lock isLocked 2>/dev/null)" = "true" ] && break
+        sleep 0.1
+        i=$((i + 1))
+    done
+    sleep 0.5
+else
+    exec swaylock -f -s fill -i "$HOME/.config/quickshell/wallpaper.png"
+fi

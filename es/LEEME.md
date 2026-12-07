@@ -2,6 +2,10 @@
 
 El escritorio de mi ThinkPad: Debian 13 sin entorno de escritorio, niri como compositor y un widget de Quickshell. No he editado ni un archivo a mano: describí lo que quería y Claude Code los escribió.
 
+**Guía paso a paso, desde la consola: [PASOS.md](PASOS.md)**
+
+![Escritorio](../screenshots/desktop.png)
+
 Vídeo con todo el proceso: https://youtu.be/bSK5nVr0KjQ
 
 ## Qué hay

@@ -2,7 +2,9 @@
 
 My desktop on a ThinkPad: Debian 13 with no desktop environment, niri as the compositor and a Quickshell widget. I never edited these files myself: I described what I wanted and Claude Code wrote them.
 
-**[Versión en español → es/](es/LEEME.md)**
+**Step-by-step guide, from a bare TTY: [STEPS.md](STEPS.md)** · **[Versión en español → es/](es/LEEME.md)**
+
+![Desktop](screenshots/desktop.png)
 
 Video of the whole process (Spanish, YouTube auto-translated subtitles work): https://youtu.be/bSK5nVr0KjQ
 
